@@ -21,7 +21,7 @@
         {
             Where actual = query;
 
-            actual.Should().BeEquivalentTo(expected);
+            actual.Should().BeEquivalentTo(expected, options => options.WithStrictOrdering());
         }
 
         [Theory]
@@ -50,6 +50,12 @@
                 yield return new object[] { "?FILTER[WHERE][NAME]=NAME", Expected(new Condition("NAME", "NAME")) };
                 yield return new object[] { "?Filter[Where][Surname]=Surname", Expected(new Condition("Surname", "Surname")) };
                 yield return new object[] { "?filter%5Bwhere%5D%5Bid%5D=2", Expected(new Condition("id", "2")) };
+                yield return new object[] { "?filter[where][category]=Gas%20%26%20Fuel&filter[where][status]=Paid", Expected(new Condition("category", "Gas & Fuel"), new Condition("status", "Paid")) };
+                yield return new object[] { "?filter%5Bwhere%5D%5Bcategory%5D=Gas%20%26%20Fuel&filter%5Bwhere%5D%5Bstatus%5D=Paid", Expected(new Condition("category", "Gas & Fuel"), new Condition("status", "Paid")) };
+                yield return new object[] { "?filter[where][name]=A%2BB", Expected(new Condition("name", "A+B")) };
+                yield return new object[] { "?filter[where][name]=x%3Dy", Expected(new Condition("name", "x=y")) };
+                yield return new object[] { "?filter[where][name]=50%25", Expected(new Condition("name", "50%")) };
+                yield return new object[] { "?filter[where][name]=a+b", Expected(new Condition("name", "a b")) };
 
                 // Greater than
                 yield return new object[] { "?filter[where][id][gt]=", Expected(new Condition("id", Empty, Comparison.GreaterThan)) };
@@ -66,6 +72,7 @@
                 yield return new object[] { "?filter%5Bwhere%5D%5Bid%5D%5Blt%5D=2", Expected(new Condition("id", "2", Comparison.LessThan)) };
 
                 yield return new object[] { "?filter[where][id][inq]=&filter[where][id][inq]=Empty", Expected(new Condition("id", Empty, Comparison.Inq), new Condition("id", "Empty", Comparison.Inq)) };
+                yield return new object[] { "?filter[where][id][inq]=2&filter[where][name]=x&filter[where][id][inq]=3", Expected(new Condition("id", "2", Comparison.Inq), new Condition("name", "x"), new Condition("id", "3", Comparison.Inq)) };
                 yield return new object[] { "?filter[where][id][inq]=2&filter[where][id][inq]=3", Expected(new Condition("id", "2", Comparison.Inq), new Condition("id", "3", Comparison.Inq)) };
                 yield return new object[] { "?FILTER[WHERE][ID][INQ]=2&FILTER[WHERE][ID][INQ]=3", Expected(new Condition("ID", "2", Comparison.Inq), new Condition("ID", "3", Comparison.Inq)) };
                 yield return new object[] { "?Filter[Where][Id][Inq]=2&Filter[Where][Id][Inq]=3", Expected(new Condition("Id", "2", Comparison.Inq), new Condition("Id", "3", Comparison.Inq)) };

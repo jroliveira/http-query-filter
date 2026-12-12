@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [3.0.33](https://github.com/jroliveira/http-query-filter/compare/3.0.32...3.0.33) (2026-12-12)
+
+
+### Bug Fixes
+
+* keep encoded ampersand in where filter value ([a53d0e2](https://github.com/jroliveira/http-query-filter/commit/a53d0e2e32a224b20021d0512a41a752173ec317))
+
 ### [3.0.32](https://github.com/jroliveira/http-query-filter/compare/3.0.31...3.0.32) (2020-07-16)
 
 

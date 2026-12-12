@@ -17,9 +17,9 @@
 
     public sealed class Where : ReadOnlyCollection<Condition>
     {
-        private const string Pattern = @"filter\[where]?(\[(?<logical>and|or)\])?(\[(?<index>\d+)\])?(\[(?<field>\w+)\])?(\[(?<comparison>gt|lt|inq)\])?=(?<value>[^&]*)&?";
+        private const string Pattern = @"filter\[where]?(\[(?<logical>and|or)\])?(\[(?<index>\d+)\])?(\[(?<field>\w+)\])?(\[(?<comparison>gt|lt|inq)\])?$";
 
-        private static readonly Func<string, MatchCollection> Matches = new Regex(Pattern, IgnoreCase | Compiled).Matches;
+        private static readonly Func<string, Match> MatchKey = new Regex(Pattern, IgnoreCase | Compiled).Match;
         private static readonly IReadOnlyDictionary<string, Comparison> ComparisonOperations = new Dictionary<string, Comparison>
         {
             { "gt", GreaterThan },
@@ -43,9 +43,13 @@
         private static IEnumerable<Condition> GetConditions(string query) => IsNullOrWhiteSpace(query)
             ? new List<Condition>()
             : new List<Condition>(
-                from Match match in Matches(UrlDecode(query))
+                from parameter in query.TrimStart('?').Split('&')
+                let separator = parameter.IndexOf('=')
+                where separator >= 0
+                let match = MatchKey(UrlDecode(parameter.Substring(0, separator)))
+                where match.Success
                 let field = match.GetValue("field")
-                let value = match.GetValue("value")
+                let value = UrlDecode(parameter.Substring(separator + 1))
                 let comparison = GetOrElseOperator(match, "comparison", ComparisonOperations, Equal)
                 let logical = GetOrElseOperator(match, "logical", LogicalOperations, Undefined)
                 let index = ushort.TryParse(match.GetValue("index"), out var number) ? number : default
